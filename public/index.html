@@ -498,8 +498,8 @@ function welcome(){
  const w=$('#welcome');w.classList.remove('hide','out');
  w.innerHTML=`<div class="wcard"><svg class="sprout" viewBox="0 0 120 80" aria-hidden="true"><g filter="url(#wc)"><ellipse cx="60" cy="72" rx="44" ry="6" fill="#5b3f27" opacity=".8"/><path class="sg" d="M60 70 Q57 52 60 34" stroke="#6aa257" stroke-width="4" fill="none" stroke-linecap="round"/><ellipse class="sl" cx="49" cy="36" rx="12" ry="5" fill="#8fc275" transform="rotate(-25 49 36)"/><ellipse class="sl" cx="71" cy="36" rx="12" ry="5" fill="#8fc275" transform="rotate(25 71 36)"/></g></svg>
  <h2>Welcome to Meadow</h2>
- <p>Meadow is a browser you share with others. You keep your own space, and the people in your gardens can see when you are here, the way you notice friends in a library.</p>
- <p>You decide what they see, and whenever you need rest, you can go into winter.</p>
+ <p>A place to browse the internet together.</p>
+ <p>Join gardens that match your interests, share your discoveries, and ask for a little help along the way.</p>
  <form id="wf"><label for="wn">What should we call you?</label><div class="wrow"><input id="wn" autocomplete="given-name" placeholder="Your name" maxlength="30"><button class="btn main">Plant my seed</button></div><p class="err hide" id="werr">Add a name so your gardens know who you are.</p></form></div>`;
  $('#wn').focus();$('#wn').oninput=()=>$('#werr').classList.add('hide');
  $('#wf').onsubmit=e=>{e.preventDefault();const v=$('#wn').value.trim();if(!v){$('#werr').classList.remove('hide');return}

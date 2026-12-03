@@ -275,12 +275,12 @@ body[data-view=results] .view,body[data-view=browse] .view{padding-right:max(80p
     <div class="right">
       <button class="round glass" id="askBtn"><i class="mylight" aria-hidden="true"></i><span class="t">Ask for help</span></button>
       <div class="share">
-        <button class="round glass" id="shareBtn" aria-haspopup="true" aria-expanded="false"><span id="shareIc"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-4 3-6 6-6s6 2 6 6M15 14c3 0 6 2 6 5"/></svg></span><span class="t">Sharing: <b id="shareNow">My gardens</b></span><svg class="caret" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg></button>
+        <button class="round glass" id="shareBtn" aria-haspopup="true" aria-expanded="false"><span id="shareIc"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-4 3-6 6-6s6 2 6 6M15 14c3 0 6 2 6 5"/></svg></span><span class="t">Sharing: <b id="shareNow">Only me</b></span><svg class="caret" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg></button>
         <div class="menu vis" id="shareMenu" role="menu" hidden>
           <div class="mhead">Who can see what you're exploring</div>
           <button role="menuitemradio" data-v="0" aria-pressed="false"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg><span>Everyone<small>Anyone in the meadow</small></span></button>
-          <button role="menuitemradio" data-v="1" aria-pressed="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-4 3-6 6-6s6 2 6 6M15 14c3 0 6 2 6 5"/></svg><span>My gardens<small>Only people in your gardens</small></span></button>
-          <button role="menuitemradio" data-v="2" aria-pressed="false"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span>Only me<small>Others just see that you're here</small></span></button>
+          <button role="menuitemradio" data-v="1" aria-pressed="false"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-4 3-6 6-6s6 2 6 6M15 14c3 0 6 2 6 5"/></svg><span>My gardens<small>Only people in your gardens</small></span></button>
+          <button role="menuitemradio" data-v="2" aria-pressed="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span>Only me<small>Others just see that you're here</small></span></button>
         </div>
       </div>
       <div class="hintw"><button class="round glass" id="winter" aria-pressed="false" aria-describedby="whint"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v20M3.5 7l17 10M20.5 7l-17 10"/></svg><span class="t">Winter</span></button><div class="hint" id="whint" role="tooltip"><b>Winter is for resting</b>Your garden hibernates. Your plants stay, but no one can ask you for help until you come back in spring.</div></div>
@@ -302,13 +302,16 @@ body[data-view=results] .view,body[data-view=browse] .view{padding-right:max(80p
     <div class="row" id="row"></div>
   </section>
 </div>
-<div class="prototype-notice">Live search after setup · Gardens and lights are simulated</div><div id="snow" aria-hidden="true"></div>
+<div class="prototype-notice">Connecting to your gardens…</div><div id="snow" aria-hidden="true"></div>
 <div id="scrim" class="scrim hide"><div class="card" id="card" role="dialog" aria-modal="true"></div></div>
 <div id="lightsLayer" class="lightsLayer" aria-label="Lights"></div>
 <div id="ftip" role="status"></div>
 <div id="toast" class="toast" role="status"></div>
 <aside class="sheet" id="sheet" aria-label="Garden"></aside>
 <div id="welcome" class="welcome hide" role="dialog" aria-modal="true" aria-label="Welcome to Meadow"></div>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -316,7 +319,7 @@ const $=s=>document.querySelector(s);
 var ME={t:'daisy',c:'cream'};try{const m=JSON.parse(localStorage.getItem('meadow-flower')||'null');if(m&&m.t)ME=m}catch(e){}
 var exploring='',share;
 function meF(){return {n:'You',t:ME.t,c:ME.c,me:1,h:1}}
-function meTag(f){let t='You';if(exploring&&share!==2)t+=', exploring '+exploring;if(f.glow)t+='. '+f.glow+"'s light is resting with you";return t}
+function meTag(f){let t='You';if(f.glow)t+='. '+f.glow+"'s light is resting with you";return t}
 const pal={cream:['#fffdf6','#efe2c4'],coral:['#ffa08a','#e0543c'],blue:['#bcd0f7','#6d8ed8'],pink:['#ffc4d3','#e27896'],violet:['#d6c2f3','#9672d0'],gold:['#ffe08a','#e8a127'],peach:['#ffd3ad','#ee9658']};
 const stem='<path d="M30 120 Q27 84 30 34" stroke="#4f8a43" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M29.5 88 Q14 78 8 86 Q18 96 29.5 91Z" fill="#78ad62"/><path d="M30 100 Q44 92 50 99 Q41 107 30 103Z" fill="#6aa257"/>';
 function ring(n,off,rx,ry,id){let s='';for(let k=0;k<n;k++)s+=`<ellipse cx="30" cy="${30-off}" rx="${rx}" ry="${ry}" fill="url(#${id})" fill-opacity="${k%2?.82:.95}" transform="rotate(${k*360/n+(k%2?4:0)} 30 30)"/>`;return s}
@@ -332,12 +335,7 @@ function flower(f,i){
   else if(f.t==='lavender'){head=Array.from({length:11},(_,k)=>`<ellipse cx="${30+(k%2?3:-3)}" cy="${14+k*4.5}" rx="4" ry="5.5" fill="${k%2?l:d}" fill-opacity=".9"/>`).join('')}
   return `<svg viewBox="0 0 60 120" aria-hidden="true"><defs>${grad}</defs><g filter="url(#wc)">${st}${head}</g></svg>`;
 }
-const G=[
- {n:'Design Garden',w:'Busy this afternoon',gather:['Critique circle','Thursday at 6pm. Bring one thing you are stuck on.'],grow:[['Selam','Poster draft for poetry night','Sketch'],['Theo','A list of free typefaces that feel handmade','Link'],['Lena','Notes on designing for slowness','Thought']],p:[meF(),{n:'Selam',d:'designing a poster',t:'poppy',c:'coral',h:1},{n:'Theo',d:'fixing a layout',t:'bluebell',c:'blue',h:1},{n:'Dawit',t:'tulip',c:'pink',h:0},{n:'Lena',t:'lavender',c:'violet',h:0}]},
- {n:"Writers' Garden",w:'A few people writing',gather:['Quiet writing hour','Every evening at 8pm. Write alone, together.'],grow:[['Mari','On moving cities, draft 2','Essay'],['Yonas','A poem about the 4 train','Poem']],p:[{n:'Mari',d:'writing an essay',t:'tulip',c:'pink',h:1},meF(),{n:'Yonas',d:'reading',t:'lavender',c:'violet',h:1},{n:'Ruth',t:'cosmos',c:'peach',h:0}]},
- {n:'Night Readers',w:'Quiet right now',gather:['Reading together','Sunday at 9pm. This month: Braiding Sweetgrass.'],grow:[['Jonah','Chapter notes on reciprocity','Notes']],p:[{n:'Jonah',t:'sunflower',c:'gold',h:0},meF(),{n:'Amir',t:'poppy',c:'coral',h:0},{n:'Kai',t:'bluebell',c:'blue',h:0}]},
- {n:'Bronx Neighbors',w:'Someone new arrived',gather:['Saturday morning run','9am at Van Cortlandt Park. All paces.'],grow:[['Rosa','Free fridge locations near Fordham','Link']],p:[{n:'Rosa',t:'tulip',c:'peach',h:0},{n:'Ama',d:'new here',t:'cosmos',c:'pink',h:1},meF()]}
-];
+const G=[];
 let fi=0;
 function acts(g){const a=g.p.filter(f=>f.h&&!f.me).map(f=>f.d&&f.d!=='here now'?`${f.n} is ${f.d}`:`${f.n} is here`);return a.length?a:[g.w]}
 function renderRow(){if(typeof G!=='undefined'&&$('#sub'))subLine();$('#row').innerHTML=G.map(g=>{const n=g.p.length;return `<article class="bed glass" data-g="${G.indexOf(g)}" tabindex="0" aria-label="Open ${g.n}"><div class="plot">${g.p.map((f,k)=>{const h=128+((k*37+g.n.length*7)%44),x=3+k*(76/n)+((k*13)%5);return `<button class="fl${f.h?'':' away'}${f.me?' me':''}" style="left:${x}%;height:${h}px;width:${h/2}px;z-index:${k%2?2:3}" aria-label="${f.me?'You':f.n+(f.h?' is here':' is away')}">${flower(f,fi++)}${f.glow?'<span class="restlight"></span>':''}<span class="tag">${f.me?meTag(f):f.h?f.n+(f.d?', '+f.d:', here now'):f.n+', away'}</span></button>`}).join('')}</div><div class="lbl"><h2>${g.n}</h2><div class="w">${g.w}</div><span class="open">Step inside →</span></div></article>`}).join('')+`<button class="bed new" id="newg"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Start or find a garden</button>`;}
@@ -347,7 +345,7 @@ const leaf=(c1,c2)=>`<svg viewBox="0 0 120 80" aria-hidden="true"><defs><linearG
 const hero=$('#hero'),LL=$('#lightsLayer');
 
 
-const lights=[{n:'Selam',g:'Design Garden',c:'#ffd86b',v:'needs feedback',a:"Needs feedback on a poster for Friday's poetry night. About 10 minutes.",x:'6%',y:'4%',s:'22px'},{n:'Mari',g:"Writers' Garden",c:'#ffb3c7',v:'wants a second reader',a:'Wants a second reader for a personal essay about moving cities.',x:'3%',y:'42%'},{n:'Theo',g:'Design Garden',c:'#9fd3ff',v:'needs a hand',a:'Stuck on a CSS grid bug and could use fresh eyes.',x:'9%',y:'70%'}];
+const lights=[];
 const drawLights=()=>{LL.querySelectorAll('.ff').forEach(e=>e.remove());LL.insertAdjacentHTML('beforeend',lights.map((l,i)=>`<button class="ff" data-l="${i}" style="right:${l.x};top:${l.y};--c:${l.c};${l.s?'--s:'+l.s:''};animation-delay:-${i*2}s" aria-label="${l.n} ${l.v}"><i></i><span class="tag">${l.n} ${l.v}</span></button>`).join(''));const o=lights.filter(l=>!l.mine).length,wh=document.querySelector('.whisper');if(wh)wh.textContent=o?'Hover the lights to see who needs a hand':lights.length?'Your light is glowing. Someone will come.':'No one needs a hand right now'};
 drawLights();
 
@@ -380,9 +378,10 @@ $('#row').addEventListener('click',e=>{if(e.target.closest('.fl'))return;const b
 $('#row').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('[data-g]'))openGarden(+e.target.dataset.g)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')sheet.classList.remove('on')});
 
-const strangers=[{n:'Slow Web Club',d:'People building quieter corners of the internet',m:'48 people in 12 countries'},{n:'First-gen in Grad School',d:'Applying, surviving and helping each other through it',m:'112 people in 9 countries'},{n:'Late Night Makers',d:'For people who create best after midnight',m:'67 people in 15 countries'},{n:'Plant Swap NYC',d:'Cuttings, seeds and advice across the five boroughs',m:'31 people in New York'}];
+const strangers=[];
 const fl=['poppy','tulip','cosmos','bluebell','lavender','sunflower'],cl=['coral','pink','peach','blue','violet','gold'];
 function newGarden(tab){
+ if(!window.__unusedDemoGarden)return toast('Connecting to gardens…');
  sheet.innerHTML=`<button class="x" id="sx" aria-label="Close">×</button><h3>New gardens</h3><div class="w">Start one with people you know, or join an open garden with people you have not met yet.</div>
  <div class="tabs2" role="tablist"><button role="tab" aria-selected="${tab!=='find'}" data-t="start">Start a garden</button><button role="tab" aria-selected="${tab==='find'}" data-t="find">Open gardens</button></div>
  ${tab==='find'?`<p class="w" style="margin:10px 0">Open gardens are for strangers who care about the same things. Anyone can join, and nobody sees more than you choose to share.</p>${strangers.map((o,k)=>`<div class="og"><div><b>${o.n}</b><span>${o.d}</span><br><span>${o.m}</span></div><button class="btn${o.j?'':' main'}" data-o="${k}">${o.j?'Joined':'Join'}</button></div>`).join('')}`:
@@ -418,7 +417,7 @@ const kinds=[['feedback','Feedback','needs feedback','#ffd86b'],['reader','A sec
 let myLight=null;
 function askForHelp(pre){
  if(myLight){openMine();return}
- let kind=0,to=pre||G[0].n;
+ let kind=0,to=pre||G[0]?.n||'Anyone in the meadow';
  const where=[...G.map(g=>g.n),'Anyone in the meadow'];
  $('#card').innerHTML=`<h3>Flash a light</h3><p>Your light will glow at the edge of people's screens until someone comes to help.</p>
  <form id="af"><label class="fld" for="an">What do you need a hand with?</label><textarea id="an" placeholder="Could someone look at my poster and tell me if the colors work?"></textarea><div class="err" id="ae" aria-live="polite"></div>
@@ -442,7 +441,7 @@ function openMine(){const m=myLight;
  $('#scrim').classList.remove('hide');
  $('#card').onclick=ev=>{const a=ev.target.closest('[data-a]');if(!a)return;close();if(a.dataset.a==='c')return;
   const i=lights.findIndex(l=>l.mine);if(i>-1)lights.splice(i,1);myLight=null;drawLights();toast(a.dataset.a==='d'?'Your light settles. Thank them when you can.':'Your light is back with you.')}}
-$('#askBtn').onclick=()=>askForHelp();
+$('#askBtn').onclick=()=>toast('Live help requests are not enabled yet.');$('#askBtn').disabled=true;$('#askBtn').title='Live help requests are not enabled yet';
 
 const thanks={Selam:'Thank you so much. Switching the title to cream really works. I owe you one.',Mari:'This is exactly what I needed. The ending finally makes sense to me.',Theo:'That fixed it! I would have stared at that grid all night.'};
 function helpWith(i){const l=lights[i];
@@ -471,7 +470,7 @@ let results={web:[],thoughts:[]}, status='';
 function safeURL(u){try{const x=new URL(u);return ['https:','http:'].includes(x.protocol)?x.href:''}catch{return ''}}
 function renderResults(){const e=esc(lastQ);const web=[...results.web].sort((a,b)=>Number(USEFUL.has(b.url))-Number(USEFUL.has(a.url)));window._r={web,th:results.thoughts};
  const item=(x,i,k)=>`<button class="ritem" data-${k}="${i}"><span class="u">${esc(x.url)}</span><b>${esc(x.title)}</b><p>${esc(x.description||'')}</p>${USEFUL.has(x.url)?`<span class="useful">${mini(meF())}<em>You found this useful</em></span>`:''}</button>`;
- $('#results').innerHTML=`<div class="rhead"><button class="back glass" data-home>← Your gardens</button><h2>Foraging for “${e}”</h2></div><form id="again" class="plant" style="max-width:650px;margin-bottom:16px"><input aria-label="Search" value="${e}"><button class="btn main">Search</button></form><p role="status">${esc(status)}</p><div class="rcols"><section class="rcol glass"><h3>The web</h3><p class="why">Live results from Brave Search · Your saved pages rise first</p>${web.map((x,i)=>item(x,i,'w')).join('')||(!status?'<p>No results found.</p>':'')}</section><section class="rcol glass"><h3>Thoughts</h3><p class="why">Public writing from Medium and Substack</p>${results.thoughts.map((x,i)=>item(x,i,'th')).join('')||(!status?'<p>No matching essays found.</p>':'')}</section><section class="rcol glass"><h3>Gardens to join</h3><p class="why">Prototype gardens · not live communities yet</p>${strangers.filter(o=>!G.some(g=>g.n===o.n)).map(o=>`<div class="og2"><div><b>${esc(o.n)}</b><span>${esc(o.d)}</span></div></div>`).join('')}<button class="btn" data-gardens>Explore gardens</button></section></div>`;
+ $('#results').innerHTML=`<div class="rhead"><button class="back glass" data-home>← Your gardens</button><h2>Foraging for “${e}”</h2></div><form id="again" class="plant" style="max-width:650px;margin-bottom:16px"><input aria-label="Search" value="${e}"><button class="btn main">Search</button></form><p role="status">${esc(status)}</p><div class="rcols"><section class="rcol glass"><h3>The web</h3><p class="why">Live results from Brave Search · Your saved pages rise first</p>${web.map((x,i)=>item(x,i,'w')).join('')||(!status?'<p>No results found.</p>':'')}</section><section class="rcol glass"><h3>Thoughts</h3><p class="why">Public writing from Medium and Substack</p>${results.thoughts.map((x,i)=>item(x,i,'th')).join('')||(!status?'<p>No matching essays found.</p>':'')}</section><section class="rcol glass"><h3>Gardens to join</h3><p class="why">Open gardens shared by Meadow users</p>${strangers.filter(o=>!G.some(g=>g.n===o.n)).map(o=>`<div class="og2"><div><b>${esc(o.n)}</b><span>${esc(o.d)}</span></div></div>`).join('')}<button class="btn" data-gardens>Explore gardens</button></section></div>`;
  $('#again').onsubmit=e=>{e.preventDefault();const q=e.target.querySelector('input').value.trim();if(q)showResults(q)};
 }
 async function showResults(q){const id=++requestId;lastQ=q;exploring=q;renderRow();results={web:[],thoughts:[]};status='Searching the web and looking for personal writing…';renderResults();setView('results');try{const r=await fetch('/.netlify/functions/search?q='+encodeURIComponent(q));const d=await r.json();if(!r.ok)throw Error(d.error||'Search unavailable');if(id!==requestId)return;results={web:d.web.filter(x=>safeURL(x.url)),thoughts:d.thoughts.filter(x=>safeURL(x.url))};status=d.warning||'';}catch(e){if(id!==requestId)return;status='Search unavailable. Check the Netlify function and API key, then try again.';}if(id===requestId)renderResults()}
@@ -479,11 +478,11 @@ $('#results').addEventListener('click',e=>{if(e.target.closest('[data-home]'))re
 function openPage(p){cameFrom='results';const url=safeURL(p.url);if(!url)return;const draw=()=>{$('#browse').innerHTML=`<div class="bbar glass"><button class="back" data-bk>←</button><span class="url">${esc(url)}</span><button class="back" data-home>Your gardens</button></div><div class="bmain"><article class="page"><div class="site">${esc(new URL(url).hostname)}<span>External article</span></div><div class="inner"><h1>${esc(p.title)}</h1><p>${esc(p.description||'')}</p><p><a href="${esc(url)}" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:underline">Read the original article ↗</a></p><button class="useful-btn" data-useful aria-pressed="${USEFUL.has(p.url)}">${USEFUL.has(p.url)?'You found this useful':'This was useful'}</button></div></article><aside class="notes"><h4>Your notes</h4><p class="why">Saved on this device only</p>${(NOTES[url]||[]).map(n=>`<div class="note2 glass">${mini(meF())}<div><b>You</b>${esc(n)}</div></div>`).join('')}<form class="nform" id="nf"><input id="ni" maxlength="1000" placeholder="Leave a note here" aria-label="Leave a note"><button class="btn main">Add</button></form></aside></div>`;$('#browse [data-useful]').onclick=()=>{USEFUL.has(p.url)?USEFUL.delete(p.url):USEFUL.add(p.url);saveLocal('meadow-useful',[...USEFUL]);draw()};$('#nf').onsubmit=e=>{e.preventDefault();const v=$('#ni').value.trim();if(!v)return;(NOTES[url]||=[]).push(v);saveLocal('meadow-notes',NOTES);draw()}};draw();setView('browse')}
 $('#browse').addEventListener('click',e=>{if(e.target.closest('[data-home]'))return setView('home');if(e.target.closest('[data-bk]')){if(cameFrom==='results'&&lastQ){renderResults();setView('results')}else setView(cameFrom==='browse'?'home':cameFrom)}});
 document.body.dataset.view='home';
-share=1;
+share=2;
 
-function subLine(){if(document.body.classList.contains('winter'))return;const n=G.length;$('#sub').textContent=share===0?'Everyone in the meadow can see what you are exploring':share===1?`Your ${n} gardens can see what you are exploring`:'Only you can see what you are exploring'}
+function subLine(){if(document.body.classList.contains('winter'))return;$('#sub').textContent='Explore at your own pace. Your searches stay private.';return;const n=G.length;$('#sub').textContent=share===0?'Everyone in the meadow can see what you are exploring':share===1?`Your ${n} gardens can see what you are exploring`:'Only you can see what you are exploring'}
 subLine();
-const sBtn=$('#shareBtn'),sMenu=$('#shareMenu');
+const sBtn=$('#shareBtn'),sMenu=$('#shareMenu');sBtn.disabled=true;sBtn.title='Search activity is private in this version';
 const setMenu=o=>{sMenu.hidden=!o;sBtn.setAttribute('aria-expanded',o)};
 sBtn.onclick=e=>{e.stopPropagation();setMenu(sMenu.hidden)};
 document.addEventListener('click',e=>{if(!e.target.closest('.share'))setMenu(false)});
@@ -521,11 +520,44 @@ function welcome(){
   drawPick()};
 }
 document.querySelector('.brand').style.cursor='pointer';
-document.querySelector('.brand').onclick=()=>{if(document.body.dataset.view!=='home'){setView('home');return}try{localStorage.removeItem('meadow-name')}catch(e){}NAME='';$('#greet').textContent=greetTxt();welcome()};
+document.querySelector('.brand').onclick=()=>{if(document.body.dataset.view!=='home'){setView('home');return}welcome()};
 if(!NAME)welcome();
 $('#winter').onclick=()=>{const on=!document.body.classList.contains('winter');document.body.classList.toggle('winter',on);$('#winter').setAttribute('aria-pressed',on);$('#winter .t').textContent=on?'Spring':'Winter';$('#winter svg').innerHTML=on?'<path d="M12 21v-9"/><path d="M12 12c0-4-3-6-7-6 0 4 3 6 7 6zM12 12c0-4 3-6 7-6 0 4-3 6-7 6z"/>':'<path d="M12 2v20M3.5 7l17 10M20.5 7l-17 10"/>';$('#whint').innerHTML=on?'<b>Ready for spring?</b>Wake your garden up. The lights come back and people can ask you for help again.':'<b>Winter is for resting</b>Your garden hibernates. Your plants stay, but no one can ask you for help until you come back in spring.';
   if(on&&!$('#snow').children.length)$('#snow').innerHTML=Array.from({length:80},(_,i)=>{const s=2+i%5;return `<span style="left:${(i*37)%100}%;width:${s}px;height:${s}px;opacity:${.5+(i%5)/10};animation-duration:${7+(i*7)%9}s;animation-delay:-${(i*13)%14}s"></span>`}).join('');
   $('#greet').textContent=on?'Your garden is resting':greetTxt();$('#sub').textContent=on?'You are hibernating. No lights will reach you until spring.':'';if(!on)subLine();};
+
+// Firebase community integration. Existing search stays independent.
+(async()=>{
+ const notice=document.querySelector('.prototype-notice');
+ let db,uid,connected=false,ready=false, catalog={}, memberships={}, sessions={}, subscriptions=[], activeGarden=null;
+ const fail=e=>{console.error('Meadow Firebase',e);notice.textContent='Community connection unavailable';toast('Could not connect to your gardens. Please try again.');};
+ const clean=v=>String(v||'').slice(0,1000);
+ const types=['daisy','poppy','tulip','sunflower','cosmos','lavender','bluebell'];
+ const profile=()=>({name:clean(NAME).slice(0,30),t:types.includes(ME.t)?ME.t:'daisy',c:pal[ME.c]?ME.c:'cream'});
+ const winter=()=>document.body.classList.contains('winter');
+ let ownSession;
+ async function sync(){if(!ready||!connected||!NAME)return;await db.ref('users/'+uid).set(profile());}
+ function rebuild(){
+  G.splice(0,G.length,...Object.keys(memberships).filter(id=>catalog[id]).map(id=>{const g=catalog[id],data=sessions[id]||{};return {id,n:esc(g.name),w:'Open garden',gather:[],grow:[],p:[meF(),...Object.entries(data.members||{}).filter(([u])=>u!==uid).map(([u,p])=>{const live=Object.values(data.presence||{}).some(x=>x.uid===u);return {n:esc(p.name),t:types.includes(p.t)?p.t:'daisy',c:pal[p.c]?p.c:'cream',h:live?1:0}})],raw:g,posts:data.posts||{}}}));
+  strangers.splice(0,strangers.length,...Object.entries(catalog).filter(([id])=>!memberships[id]).map(([id,g])=>({id,n:esc(g.name),d:esc(g.description),m:'Open garden'})));renderRow();
+ }
+ function watch(){subscriptions.forEach(([r,fn])=>r.off('value',fn));subscriptions=[];sessions={};Object.keys(memberships).forEach(id=>{for(const k of ['members','posts','presence']){const r=db.ref('gardens/'+id+'/'+k);const fn=s=>{(sessions[id]||={})[k]=s.val()||{};rebuild();if(activeGarden===id&&sheet.classList.contains('on')&&!sheet.querySelector('input:focus')){const i=G.findIndex(g=>g.id===id);if(i>=0)openGarden(i,false)}};r.on('value',fn,fail);subscriptions.push([r,fn]);}});rebuild();}
+ async function join(id){if(!ready||!NAME)throw Error('Choose your flower first');const p=profile();await db.ref().update({['gardens/'+id+'/members/'+uid]:p,['memberships/'+uid+'/'+id]:true});await syncGardenPresence();}
+ let gardenSessions={};
+ async function syncGardenPresence(){if(!ready||!connected)return;for(const id of Object.keys(memberships)){const r=gardenSessions[id]||=(db.ref('gardens/'+id+'/presence').push());if(winter()||!NAME){await r.remove();continue;}await r.onDisconnect().remove();await r.set({uid});}}
+ openGarden=function(i,focus=true){const g=G[i];if(!g)return;activeGarden=g.id;const here=g.p.filter(f=>f.h&&!f.me).length;sheet.innerHTML=`<button class="x" id="sx" aria-label="Close">×</button><h3>${g.n}</h3><div class="w">${esc(g.raw.description||'')} · ${here} others here now</div><h4>Who's here</h4><div class="people">${g.p.map((f,k)=>`<div class="person${f.h?'':' off'}"><span class="mini">${flower(f,'live'+fi++)}</span><span>${f.me?'You':f.n}<small>${f.me?'Your flower':f.h?'Here now':'Away'}</small></span></div>`).join('')}</div><h4>Growing here</h4>${Object.values(g.posts).reverse().map(p=>`<div class="grow"><span class="k">Thought</span><div><b>${esc(p.text)}</b><span>Planted by ${esc(p.name)}</span></div></div>`).join('')||'<p>No discoveries planted yet.</p>'}<h4>Plant something</h4><form class="plant" id="pf"><input id="pi" maxlength="1000" placeholder="Share a thought, link or question"><button class="btn main">Plant</button></form>`;sheet.classList.add('on');$('#sx').onclick=()=>{activeGarden=null;sheet.classList.remove('on')};if(focus)$('#sx').focus();$('#pf').onsubmit=async e=>{e.preventDefault();const text=$('#pi').value.trim();if(!text)return;try{await db.ref('gardens/'+g.id+'/posts').push({uid,name:profile().name,text,at:firebase.database.ServerValue.TIMESTAMP});$('#pi').value='';toast('Planted in your garden.')}catch(e){fail(e)}}};
+ newGarden=function(tab){activeGarden=null;sheet.innerHTML=`<button class="x" id="sx">×</button><h3>New gardens</h3><div class="w">Start or join an open garden.</div><div class="tabs2"><button data-t="start" aria-selected="${tab!=='find'}">Start a garden</button><button data-t="find" aria-selected="${tab==='find'}">Open gardens</button></div>${tab==='find'?strangers.map(o=>`<div class="og"><div><b>${o.n}</b><span>${o.d}</span></div><button class="btn main" data-id="${esc(o.id)}">Join</button></div>`).join('')||'<p>No open gardens yet. Plant the first one!</p>':`<form id="mk"><label class="fld" for="gn">Name your garden</label><input class="inp" id="gn" maxlength="60" required><label class="fld" for="gd">What grows here?</label><input class="inp" id="gd" maxlength="250"><p class="w">Open gardens can be joined by anyone using Meadow.</p><button class="btn main">Plant this garden</button></form>`}`;sheet.classList.add('on');$('#sx').onclick=()=>sheet.classList.remove('on');sheet.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>newGarden(b.dataset.t));sheet.querySelectorAll('[data-id]').forEach(b=>b.onclick=async()=>{try{await join(b.dataset.id);newGarden('find');toast('Your flower is planted there.')}catch(e){fail(e)}});if($('#mk'))$('#mk').onsubmit=async e=>{e.preventDefault();if(!ready||!NAME)return toast('Choose your flower and connect first.');const name=$('#gn').value.trim(),description=$('#gd').value.trim();if(!name)return;try{const id=db.ref('catalog').push().key;await db.ref('catalog/'+id).set({name,description,owner:uid});await join(id);newGarden('find');toast('Your garden is planted.')}catch(e){fail(e)}}};
+ try{
+ firebase.initializeApp({apiKey:'AIzaSyBmhDH4rU4PJfaTNEwNkXKbfCRj22GUkIM',authDomain:'meadow-eadb0.firebaseapp.com',databaseURL:'https://meadow-eadb0-default-rtdb.firebaseio.com',projectId:'meadow-eadb0',appId:'1:86542246558:web:16fb3894ddbc3b35e3518f'});
+ const auth=firebase.auth();await auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);await new Promise((resolve,reject)=>{let off=auth.onAuthStateChanged(u=>{if(u){uid=u.uid;resolve();off()}else auth.signInAnonymously().catch(reject)},reject)});db=firebase.database();ready=true;
+ db.ref('catalog').on('value',s=>{catalog=s.val()||{};rebuild()},fail);
+ db.ref('memberships/'+uid).on('value',s=>{memberships=s.val()||{};watch();syncGardenPresence().catch(fail)},fail);
+ db.ref('.info/connected').on('value',s=>{connected=s.val()===true;notice.textContent=connected?'Live gardens · Searches stay private':'Reconnecting to gardens…';if(connected){sync().then(syncGardenPresence).catch(fail)}});
+ const originalWinter=$('#winter').onclick;$('#winter').onclick=()=>{originalWinter();sync().then(syncGardenPresence).catch(fail)};
+ document.addEventListener('click',e=>{if(e.target.closest('#plantMe')){setTimeout(()=>{sync().then(async()=>{for(const id of Object.keys(memberships))await db.ref('gardens/'+id+'/members/'+uid).set(profile());await syncGardenPresence()}).catch(fail)},0)}},true);
+ }catch(e){fail(e)}
+})();
+
 }
 </script>
 </body>
